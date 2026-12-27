@@ -1,722 +1,954 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Calculateur de mandibule</title>
+<title>Calculateur de bonus de vie</title>
 
 <style>
-    * {
-        box-sizing: border-box;
-    }
+* { box-sizing: border-box; }
 
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 20px;
+    background: #e8d2a8;
+    color: #3b2818;
+}
+
+h1 {
+    text-align: center;
+    font-size: 27px;
+    margin: 0 0 22px;
+    color: #5a321c;
+}
+
+.layout {
+    display: flex;
+    gap: 22px;
+    max-width: 980px;
+    margin: auto;
+    align-items: flex-start;
+}
+
+.gauche {
+    flex: 1;
+    min-width: 0;
+}
+
+.droite {
+    width: 300px;
+    flex-shrink: 0;
+}
+
+.entete {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.titre {
+    font-size: 19px;
+    font-weight: bold;
+    color: #5a321c;
+}
+
+.copy {
+    width: 40px;
+    height: 36px;
+    font-size: 20px;
+    border: 1px solid #9b7046;
+    border-radius: 5px;
+    background: #f3dfb9;
+    cursor: pointer;
+    color: #5a321c;
+}
+
+.tableau {
+    border: 2px solid #9b7046;
+    background: #f3dfb9;
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.ligne {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 100px;
+    align-items: center;
+    min-height: 39px;
+    border-bottom: 1px solid #c6a77b;
+}
+
+.ligne:last-child {
+    border: 0;
+}
+
+.ligne:nth-child(odd) {
+    background: #ead2a7;
+}
+
+.ligne:nth-child(even) {
+    background: #f4e2c1;
+}
+
+.nom {
+    padding: 6px 9px;
+    font-size: 14px;
+}
+
+.qte {
+    width: 88px;
+    height: 30px;
+    margin: auto;
+    text-align: center;
+    font-size: 15px;
+    border: 1px solid #b99a6c;
+    border-radius: 4px;
+    background: #fffaf0;
+    color: #3b2818;
+}
+
+.champ {
+    margin-bottom: 16px;
+}
+
+.label {
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 6px;
+    color: #5a321c;
+}
+
+select,
+input[type="text"],
+input[type="number"] {
+    width: 100%;
+    height: 39px;
+    padding: 5px 8px;
+    text-align: center;
+    font-size: 15px;
+    border: 1px solid #b99a6c;
+    border-radius: 4px;
+    background: #fffaf0;
+    color: #3b2818;
+}
+
+.aide {
+    font-size: 12px;
+    line-height: 1.4;
+    margin-top: 5px;
+    color: #72563a;
+}
+
+.lieux {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 8px 0 17px;
+}
+
+.lieux label {
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.calculer {
+    width: 100%;
+    height: 44px;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+    border: 1px solid #315d32;
+    border-radius: 4px;
+    background: #4f8a52;
+    color: white;
+}
+
+.calculer:hover {
+    background: #417544;
+}
+
+#resultat {
+    margin-top: 17px;
+    padding: 12px;
+    background: #f3dfb9;
+    border: 1px solid #b99a6c;
+    border-radius: 4px;
+    font-size: 16px;
+    line-height: 1.55;
+    font-weight: bold;
+    color: #5a321c;
+    overflow-wrap: anywhere;
+}
+
+#resultat:empty {
+    display: none;
+}
+
+.details {
+    font-size: 12px;
+    font-weight: normal;
+    line-height: 1.5;
+    margin-top: 6px;
+}
+
+/* Fenêtre de collage */
+
+.modalfond {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #23190f88;
+    z-index: 5;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+}
+
+.modalfond.ouvert {
+    display: flex;
+}
+
+.modal {
+    width: min(520px, 100%);
+    background: #f3dfb9;
+    border: 2px solid #9b7046;
+    border-radius: 6px;
+    padding: 17px;
+}
+
+.modalhead {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    color: #5a321c;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.close {
+    border: 0;
+    background: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: #5a321c;
+}
+
+textarea {
+    width: 100%;
+    min-height: 155px;
+    resize: vertical;
+    padding: 10px;
+    border: 1px solid #b99a6c;
+    border-radius: 4px;
+    background: #fffaf0;
+    color: #3b2818;
+    font: 14px Arial;
+}
+
+.actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.actions button {
+    flex: 1;
+    height: 40px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.annuler {
+    background: #ead2a7;
+    border: 1px solid #9b7046;
+    color: #5a321c;
+}
+
+.valider {
+    background: #4f8a52;
+    border: 1px solid #315d32;
+    color: white;
+}
+
+.erreur {
+    color: #8b2525;
+    font-size: 13px;
+    margin-top: 8px;
+}
+
+@media(max-width:700px) {
     body {
-        font-family: Arial, sans-serif;
-        margin: 0;
-        padding: 20px;
-        background: #e8d2a8;
-        color: #3b2818;
+        padding: 12px;
     }
 
-    h1 {
-        text-align: center;
-        font-size: 27px;
-        margin: 0 0 25px 0;
-        color: #5a321c;
-        font-weight: bold;
+    .layout {
+        flex-direction: column;
+        gap: 18px;
     }
 
-    .conteneur {
-        display: flex;
-        gap: 25px;
-        max-width: 850px;
-        margin: auto;
-        align-items: flex-start;
-    }
-
-    .tableau {
-        flex: 1;
-        border: 2px solid #9b7046;
-        background: #f3dfb9;
-        border-radius: 3px;
-        overflow: hidden;
+    .gauche,
+    .droite {
+        width: 100%;
     }
 
     .ligne {
-        display: grid;
-        grid-template-columns: 1fr 100px;
-        border-bottom: 1px solid #c6a77b;
-        min-height: 42px;
-        align-items: center;
+        grid-template-columns: minmax(0, 1fr) 90px;
     }
 
-    .ligne:last-child {
-        border-bottom: none;
+    .qte {
+        width: 78px;
     }
-
-    .ligne:nth-child(odd) {
-        background: #ead2a7;
-    }
-
-    .ligne:nth-child(even) {
-        background: #f4e2c1;
-    }
-
-    .nom-unite {
-        padding: 7px 10px;
-        font-size: 15px;
-    }
-
-    .quantite {
-        width: 90px;
-        height: 32px;
-        margin: auto;
-        text-align: center;
-        font-size: 16px;
-        border: 1px solid #b99a6c;
-        border-radius: 4px;
-        background: #fffaf0;
-        color: #3b2818;
-    }
-
-    .droite {
-        width: 245px;
-    }
-
-    .titre-section {
-        font-size: 19px;
-        font-weight: bold;
-        margin-bottom: 10px;
-        color: #5a321c;
-    }
-
-    .champ {
-        margin-bottom: 18px;
-    }
-
-    .label {
-        font-size: 14px;
-        font-weight: bold;
-        margin-bottom: 6px;
-        color: #5a321c;
-    }
-
-    select,
-    .champ input[type="number"] {
-        width: 100%;
-        height: 40px;
-        padding: 5px 8px;
-        text-align: center;
-        font-size: 16px;
-        border: 1px solid #b99a6c;
-        border-radius: 4px;
-        background: #fffaf0;
-        color: #3b2818;
-    }
-
-    .mode {
-        display: flex;
-        justify-content: space-between;
-        margin-bottom: 20px;
-    }
-
-    .mode label {
-        font-size: 16px;
-        font-weight: bold;
-        color: #5a321c;
-    }
-
-    .mode input {
-        margin-right: 5px;
-    }
-
-    .bouton {
-        width: 100%;
-        height: 45px;
-        font-size: 17px;
-        font-weight: bold;
-        cursor: pointer;
-        border: 1px solid #315d32;
-        border-radius: 4px;
-        background: #4f8a52;
-        color: white;
-    }
-
-    .bouton:hover {
-        background: #417544;
-    }
-
-    #resultat {
-        margin-top: 20px;
-        font-size: 19px;
-        line-height: 1.6;
-        font-weight: bold;
-        color: #5a321c;
-    }
-
-    @media (max-width: 650px) {
-
-        body {
-            padding: 12px;
-        }
-
-        .conteneur {
-            gap: 12px;
-        }
-
-        .droite {
-            width: 180px;
-        }
-
-        .ligne {
-            grid-template-columns: 1fr 70px;
-        }
-
-        .quantite {
-            width: 62px;
-        }
-
-        .nom-unite {
-            font-size: 14px;
-        }
-
-        .mode label {
-            font-size: 14px;
-        }
-
-        select,
-        .champ input[type="number"] {
-            font-size: 14px;
-        }
-    }
+}
 </style>
 </head>
 
 <body>
 
-<h1>Calculateur de mandibule</h1>
+<h1>Calculateur de bonus de vie</h1>
 
-<div class="conteneur">
+<div class="layout">
 
-    <div class="tableau" id="tableauUnites"></div>
+<section class="gauche">
 
-    <div class="droite">
+    <div class="entete">
+        <div class="titre">Armée en défense</div>
 
-        <div class="titre-section">Type d'alliance</div>
-
-        <div class="champ">
-            <select id="alliance">
-                <option value="1.10">Alliance guerrier (+10 %)</option>
-                <option value="1.05">Neutre (+5 %)</option>
-                <option value="1">Autre (aucun bonus)</option>
-            </select>
-        </div>
-
-        <div class="titre-section">Type de combat</div>
-
-        <div class="mode">
-            <label>
-                <input
-                    type="radio"
-                    name="mode"
-                    value="attaque"
-                    checked
-                    onchange="changerMode()">
-                Attaque
-            </label>
-
-            <label>
-                <input
-                    type="radio"
-                    name="mode"
-                    value="defense"
-                    onchange="changerMode()">
-                Défense
-            </label>
-        </div>
-
-        <div id="attaqueFields">
-
-            <div class="champ">
-                <div class="label">Bonus d'attaque</div>
-
-                <input
-                    id="bonusAttaque"
-                    type="number"
-                    min="0"
-                    step="1"
-                    value="0">
-            </div>
-
-        </div>
-
-        <div id="defenseFields" style="display:none;">
-
-            <div class="champ">
-                <div class="label">Unités tuées</div>
-
-                <input
-                    id="unitesTues"
-                    type="number"
-                    min="0"
-                    step="1"
-                    value="0">
-            </div>
-
-            <div class="champ">
-                <div class="label">Bonus de défense</div>
-
-                <input
-                    id="bonusDefense"
-                    type="number"
-                    min="0"
-                    step="1"
-                    value="0">
-            </div>
-
-        </div>
-
-        <button class="bouton" onclick="calculer()">
-            Calculer
+        <button class="copy"
+            onclick="ouvrir()"
+            title="Coller une armée"
+            aria-label="Coller une armée">
+            📋
         </button>
-
-        <div id="resultat"></div>
-
     </div>
 
+    <div class="tableau" id="tableau"></div>
+
+</section>
+
+<section class="droite">
+
+    <div class="champ">
+        <div class="label">FDF et bonus d'attaque</div>
+
+        <input
+            id="fdf"
+            type="text"
+            placeholder="Ex. : 123456 (+12345)">
+
+        <div class="aide">
+            Format : FDF (+bonus en attaque).
+            Les deux valeurs sont additionnées pour obtenir les dégâts.
+        </div>
+    </div>
+
+    <div class="champ">
+        <div class="label">Type d'alliance</div>
+
+        <select id="alliance">
+            <option value="guerriere">
+                Guerrière (+10 % attaque/riposte)
+            </option>
+
+            <option value="neutre">
+                Neutre (+5 % vie, attaque/riposte)
+            </option>
+
+            <option value="pacifique">
+                Pacifique (+10 % vie)
+            </option>
+
+            <option value="autre">
+                Autre (aucun bonus)
+            </option>
+        </select>
+    </div>
+
+    <div class="champ">
+        <div class="label">Lieu</div>
+
+        <div class="lieux">
+            <label>
+                <input type="radio" name="lieu"
+                    value="terrain" checked>
+                Terrain
+            </label>
+
+            <label>
+                <input type="radio" name="lieu"
+                    value="dome">
+                Dôme
+            </label>
+
+            <label>
+                <input type="radio" name="lieu"
+                    value="loge">
+                Loge
+            </label>
+        </div>
+    </div>
+
+    <div class="champ">
+        <div class="label">
+            Nombre d'unités tuées lors de l'attaque
+        </div>
+
+        <input
+            id="tuees"
+            type="number"
+            min="0"
+            step="1"
+            placeholder="Ex. : 12500">
+    </div>
+
+    <button class="calculer" onclick="calculer()">
+        Calculer
+    </button>
+
+    <div id="resultat" aria-live="polite"></div>
+
+</section>
 </div>
 
+<!-- Fenêtre de collage -->
+
+<div class="modalfond" id="fond" role="dialog" aria-modal="true">
+
+    <div class="modal">
+
+        <div class="modalhead">
+            Coller une armée
+
+            <button class="close" onclick="fermer()">×</button>
+        </div>
+
+        <div class="aide" style="margin:0 0 9px">
+            Colle le texte de l'armée copié depuis le jeu.
+            Les unités reconnues rempliront le tableau.
+        </div>
+
+        <textarea
+            id="texte"
+            placeholder="282 906 Esclaves, 24 152 Maîtres esclaves, 648 198 Jeunes soldates...">
+        </textarea>
+
+        <div class="erreur" id="erreur"></div>
+
+        <div class="actions">
+            <button class="annuler" onclick="fermer()">
+                Annuler
+            </button>
+
+            <button class="valider" onclick="importer()">
+                Valider
+            </button>
+        </div>
+
+    </div>
+</div>
 
 <script>
 
-/* =========================================================
-   UNITÉS
-   [Nom, Attaque, Défense]
-
-   L'ordre est l'ordre dans lequel les unités
-   sont tuées.
-========================================================= */
+/* =========================================
+   UNITÉS ET POINTS DE VIE
+========================================= */
 
 const unites = [
-
-    ["Esclave", 3, 3],
-    ["Maître esclave", 6, 4],
-    ["Jeune soldate", 8, 7],
-    ["Soldate", 11, 10],
-    ["Soldate d'élite", 17, 14],
-    ["Gardienne", 1, 27],
-    ["Gardienne d'élite", 1, 35],
-    ["Tirailleuse", 32, 10],
-    ["Tirailleuse d'élite", 40, 12],
-    ["Jeune légionnaire", 45, 35],
-    ["Légionnaire", 60, 45],
-    ["Légionnaire d'élite", 65, 50],
-    ["Jeune tank", 80, 1],
-    ["Tank", 140, 1],
-    ["Tank d'élite", 160, 1]
-
+    ["Esclave", 4],
+    ["Maître esclave", 6],
+    ["Jeune soldate", 16],
+    ["Soldate", 20],
+    ["Soldate d'élite", 26],
+    ["Gardienne", 25],
+    ["Gardienne d'élite", 32],
+    ["Tirailleuse", 12],
+    ["Tirailleuse d'élite", 15],
+    ["Jeune légionnaire", 40],
+    ["Légionnaire", 55],
+    ["Légionnaire d'élite", 60],
+    ["Jeune tank", 40],
+    ["Tank", 70],
+    ["Tank d'élite", 80]
 ];
 
 
-/* =========================================================
+/* =========================================
    CRÉATION DU TABLEAU
-========================================================= */
+========================================= */
 
-const tableau =
-    document.getElementById("tableauUnites");
+const tableau = document.getElementById("tableau");
 
-unites.forEach((unite, index) => {
+unites.forEach((u, i) => {
 
-    const ligne =
-        document.createElement("div");
-
+    const ligne = document.createElement("div");
     ligne.className = "ligne";
 
-    const nom =
-        document.createElement("div");
+    const nom = document.createElement("div");
+    nom.className = "nom";
+    nom.textContent = u[0];
 
-    nom.className = "nom-unite";
-    nom.textContent = unite[0];
+    const qte = document.createElement("input");
+    qte.className = "qte";
+    qte.type = "number";
+    qte.min = "0";
+    qte.step = "1";
+    qte.value = "0";
+    qte.id = "u" + i;
+    qte.setAttribute("aria-label", u[0]);
 
-    const input =
-        document.createElement("input");
-
-    input.className = "quantite";
-    input.type = "number";
-    input.min = "0";
-    input.step = "1";
-    input.value = "0";
-    input.id = "unite-" + index;
-
-    ligne.appendChild(nom);
-    ligne.appendChild(input);
-
-    tableau.appendChild(ligne);
+    ligne.append(nom, qte);
+    tableau.append(ligne);
 });
 
 
-/* =========================================================
-   CHANGEMENT ATTAQUE / DÉFENSE
-========================================================= */
+/* =========================================
+   IMPORTATION D'UNE ARMÉE
+========================================= */
 
-function changerMode() {
+function normaliser(texte) {
 
-    const mode =
-        document.querySelector(
-            'input[name="mode"]:checked'
-        ).value;
+    return texte
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[’']/g, " ")
+        .replace(/[,:;]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+}
 
-    document.getElementById(
-        "attaqueFields"
-    ).style.display =
-        mode === "attaque"
-        ? "block"
-        : "none";
+function ouvrir() {
 
-    document.getElementById(
-        "defenseFields"
-    ).style.display =
-        mode === "defense"
-        ? "block"
-        : "none";
+    document.getElementById("fond")
+        .classList.add("ouvert");
 
-    document.getElementById(
-        "resultat"
-    ).innerHTML = "";
+    document.getElementById("erreur").textContent = "";
+}
+
+function fermer() {
+
+    document.getElementById("fond")
+        .classList.remove("ouvert");
+}
+
+function importer() {
+
+    const source = normaliser(
+        document.getElementById("texte").value
+    );
+
+    if (!source) {
+        document.getElementById("erreur").textContent =
+            "Colle d'abord le texte de l'armée.";
+        return;
+    }
+
+    let reconnus = 0;
+    const valeurs = unites.map(() => 0);
+
+    unites.forEach((u, i) => {
+
+        const nom = normaliser(u[0]);
+
+        /*
+         * On reconnaît le nom au singulier ou au pluriel.
+         * Le nombre peut contenir des espaces de milliers.
+         */
+
+        const expression = new RegExp(
+            "(\\d[\\d .]*)\\s+" + nom + "s?(?=\\s|$)",
+            "g"
+        );
+
+        const correspondances = [
+            ...source.matchAll(expression)
+        ];
+
+        if (correspondances.length) {
+
+            const texteNombre =
+                correspondances[correspondances.length - 1][1];
+
+            const nombre = Number(
+                texteNombre.replace(/[ .]/g, "")
+            );
+
+            if (Number.isSafeInteger(nombre) && nombre >= 0) {
+                valeurs[i] = nombre;
+                reconnus++;
+            }
+        }
+    });
+
+    if (reconnus === 0) {
+
+        document.getElementById("erreur").textContent =
+            "Aucune unité reconnue. Vérifie le texte collé.";
+
+        return;
+    }
+
+    valeurs.forEach((v, i) => {
+        document.getElementById("u" + i).value = v;
+    });
+
+    fermer();
+
+    document.getElementById("resultat").innerHTML = "";
 }
 
 
-/* =========================================================
+/* =========================================
+   LECTURE DE LA FDF ET DU BONUS
+========================================= */
+
+function lireFdf(texte) {
+
+    const nombres = texte.match(/\d[\d .]*/g);
+
+    if (!nombres || nombres.length < 2) {
+        return null;
+    }
+
+    const valeurs = nombres.slice(0, 2).map(
+        x => Number(x.replace(/[ .]/g, ""))
+    );
+
+    if (!valeurs.every(
+        x => Number.isSafeInteger(x) && x >= 0
+    )) {
+        return null;
+    }
+
+    return {
+        degats: valeurs[0] + valeurs[1]
+    };
+}
+
+
+/* =========================================
    RÉCUPÉRATION DES QUANTITÉS
-========================================================= */
+========================================= */
 
-function getQuantites() {
+function lireQuantites() {
 
-    return unites.map((unite, index) => {
+    return unites.map((_, i) => {
 
-        return Number(
-            document.getElementById(
-                "unite-" + index
-            ).value
-        ) || 0;
-
+        return Math.max(
+            0,
+            Math.floor(
+                Number(document.getElementById("u" + i).value) || 0
+            )
+        );
     });
 }
 
 
-/* =========================================================
-   CALCUL PRINCIPAL
-========================================================= */
+/* =========================================
+   SIMULATION DES DÉGÂTS
+========================================= */
 
-function calculer() {
+function simuler(degats, quantites, bonusVie) {
 
-    const mode =
-        document.querySelector(
-            'input[name="mode"]:checked'
-        ).value;
+    let reste = degats;
+    let morts = 0;
 
-    if (mode === "attaque") {
+    const coefficientVie = 1 + bonusVie / 100;
 
-        calculerAttaque();
+    for (let i = 0; i < unites.length; i++) {
 
-    } else {
+        const quantite = quantites[i];
 
-        calculerDefense();
+        if (!quantite || reste <= 0) {
+            continue;
+        }
 
-    }
-}
+        const vie = unites[i][1] * coefficientVie;
 
+        /*
+         * Nombre d'unités tuées entièrement.
+         */
 
-/* =========================================================
-   TROUVER LA MANDIBULE
-=========================================================
+        const mortsComplets = Math.min(
+            quantite,
+            Math.floor((reste + 1e-10) / vie)
+        );
 
-   La formule utilisée est :
+        morts += mortsComplets;
+        reste -= mortsComplets * vie;
 
-   Bonus = FDF × (1,05^niveau × alliance - 1)
+        /*
+         * Si une unité est partiellement touchée,
+         * elle meurt si plus de la moitié de sa vie
+         * a été retirée.
+         */
 
-   On teste les niveaux entiers de 0 à 250
-   et on retient celui dont le bonus calculé
-   est le plus proche du bonus fourni.
-========================================================= */
+        if (mortsComplets < quantite) {
 
-function trouverMandibule(
-    base,
-    bonusObserve,
-    alliance
-) {
+            if (reste > vie / 2) {
+                morts++;
+            }
 
-    let meilleurNiveau = 0;
-    let meilleureErreur = Infinity;
-
-    for (
-        let niveau = 0;
-        niveau <= 250;
-        niveau++
-    ) {
-
-        const coefficientMandibule =
-            Math.pow(1.05, niveau);
-
-        const coefficientTotal =
-            coefficientMandibule * alliance;
-
-        const bonusTheorique =
-            base *
-            (coefficientTotal - 1);
-
-        const erreur =
-            Math.abs(
-                bonusTheorique -
-                bonusObserve
-            );
-
-        if (erreur < meilleureErreur) {
-
-            meilleureErreur = erreur;
-            meilleurNiveau = niveau;
-
+            break;
         }
     }
 
-    return meilleurNiveau;
+    return morts;
 }
 
 
-/* =========================================================
-   CALCUL ATTAQUE
-========================================================= */
+/* =========================================
+   RECHERCHE DU BONUS DE VIE
+========================================= */
 
-function calculerAttaque() {
+function intervalleBonus(degats, quantites, cible) {
 
-    const quantites =
-        getQuantites();
+    const maximumRecherche = 10000;
 
-    let fdf = 0;
+    const mortsSansBonus = simuler(
+        degats, quantites, 0
+    );
 
+    const mortsMaximum = simuler(
+        degats, quantites, maximumRecherche
+    );
 
-    /*
-       FDF = somme des attaques
-       de toutes les unités.
-    */
+    if (cible > mortsSansBonus) {
 
-    for (
-        let i = 0;
-        i < unites.length;
-        i++
-    ) {
-
-        fdf +=
-            quantites[i] *
-            unites[i][1];
-
+        return {
+            erreur:
+            "Le nombre de morts indiqué dépasse le résultat sans bonus de vie. Vérifie les données."
+        };
     }
 
+    if (cible < mortsMaximum) {
 
-    const bonus =
-        Number(
-            document.getElementById(
-                "bonusAttaque"
-            ).value
-        ) || 0;
+        return {
+            erreur:
+            "Le nombre de morts indiqué nécessite un bonus supérieur à 10 000 % ou des données différentes."
+        };
+    }
+
+    /*
+     * Recherche de la première valeur pour laquelle
+     * le nombre de morts devient inférieur ou égal
+     * au nombre observé.
+     */
+
+    let bas = 0;
+    let haut = maximumRecherche;
+
+    for (let i = 0; i < 70; i++) {
+
+        const milieu = (bas + haut) / 2;
+
+        if (simuler(degats, quantites, milieu) <= cible) {
+            haut = milieu;
+        } else {
+            bas = milieu;
+        }
+    }
+
+    const minimum = haut;
+
+    /*
+     * Recherche de la première valeur pour laquelle
+     * le nombre de morts devient strictement inférieur.
+     */
+
+    if (simuler(degats, quantites, maximumRecherche) === cible) {
+
+        return {
+            minimum,
+            maximum: null
+        };
+    }
+
+    bas = minimum;
+    haut = maximumRecherche;
+
+    for (let i = 0; i < 70; i++) {
+
+        const milieu = (bas + haut) / 2;
+
+        if (simuler(degats, quantites, milieu) < cible) {
+            haut = milieu;
+        } else {
+            bas = milieu;
+        }
+    }
+
+    return {
+        minimum,
+        maximum: haut
+    };
+}
 
 
-    const alliance =
-        Number(
-            document.getElementById(
-                "alliance"
-            ).value
-        );
+/* =========================================
+   CALCUL FINAL
+========================================= */
 
+function calculer() {
 
-    if (fdf <= 0) {
+    const quantites = lireQuantites();
 
-        document.getElementById(
-            "resultat"
-        ).innerHTML = "";
+    const total = quantites.reduce(
+        (a, b) => a + b, 0
+    );
+
+    const fdf = lireFdf(
+        document.getElementById("fdf").value
+    );
+
+    const cible = Number(
+        document.getElementById("tuees").value
+    );
+
+    const resultat = document.getElementById("resultat");
+
+    if (!total) {
+        resultat.textContent =
+            "Ajoute d'abord l'armée en défense.";
+        return;
+    }
+
+    if (!fdf || fdf.degats <= 0) {
+        resultat.textContent =
+            "Entre la FDF et le bonus au format : 123456 (+12345).";
+        return;
+    }
+
+    if (
+        !Number.isSafeInteger(cible) ||
+        cible < 0 ||
+        cible > total
+    ) {
+        resultat.textContent =
+            "Entre un nombre entier de morts compris entre 0 et le nombre total d'unités.";
+        return;
+    }
+
+    const lieu = document.querySelector(
+        'input[name="lieu"]:checked'
+    ).value;
+
+    const nomLieu = lieu === "dome" ? "dôme" : lieu;
+
+    const mortsSansBonus = simuler(
+        fdf.degats,
+        quantites,
+        0
+    );
+
+    const intervalle = intervalleBonus(
+        fdf.degats,
+        quantites,
+        cible
+    );
+
+    if (intervalle.erreur) {
+
+        resultat.innerHTML =
+            intervalle.erreur +
+            '<div class="details">' +
+            "Morts simulées sans bonus : " +
+            mortsSansBonus.toLocaleString("fr-FR") +
+            ".</div>";
 
         return;
     }
 
+    const minimum = intervalle.minimum;
+    const maximum = intervalle.maximum;
+
+    const estimation = maximum === null
+        ? minimum
+        : (minimum + maximum) / 2;
+
+    const format = nombre =>
+        nombre.toLocaleString("fr-FR", {
+            minimumFractionDigits: 1,
+            maximumFractionDigits: 1
+        });
+
+    const plage = maximum === null
+        ? "Bonus compatible : au moins " +
+          format(minimum) + " %."
+        : "Intervalle compatible : de " +
+          format(minimum) + " % à " +
+          format(maximum) + " %.";
 
     /*
-       Recherche de la mandibule.
-    */
+     * Bonus de vie connus :
+     *
+     * Spécialité combat : +10 %
+     * Alliance pacifique : +10 % vie
+     * Alliance neutre : +5 % vie
+     * Dôme : +5 % de base
+     * Loge : +10 % de base
+     */
 
-    const niveau =
-        trouverMandibule(
-            fdf,
-            bonus,
-            alliance
-        );
+    const alliance = document.getElementById("alliance").value;
 
+    const bonusConnu =
+        10 +
+        (alliance === "pacifique" ? 10 :
+         alliance === "neutre" ? 5 : 0) +
+        (lieu === "dome" ? 5 :
+         lieu === "loge" ? 10 : 0);
 
-    /*
-       La valeur affichée avant parenthèses
-       est la FDF en attaque.
+    const supplementMin = Math.max(
+        0, minimum - bonusConnu
+    );
 
-       Le bonus est affiché entre parenthèses.
-    */
+    const supplementMax = maximum === null
+        ? null
+        : Math.max(0, maximum - bonusConnu);
 
-    document.getElementById(
-        "resultat"
-    ).innerHTML =
-        "FDF : " +
-        Math.round(fdf) +
-        "(+" +
-        Math.round(bonus) +
-        ")" +
-        "<br>" +
-        "Mandibule : niveau " +
-        niveau;
+    const supplement = supplementMax === null
+        ? "Bonus supplémentaire à expliquer : au moins " +
+          format(supplementMin) + " %."
+        : "Bonus supplémentaire à expliquer : de " +
+          format(supplementMin) + " % à " +
+          format(supplementMax) + " %.";
+
+    resultat.innerHTML =
+        "Bonus de vie en " + nomLieu +
+        " : " + format(estimation) + " %." +
+
+        '<div class="details">' +
+        plage + "<br>" +
+
+        "Morts simulées sans bonus : " +
+        mortsSansBonus.toLocaleString("fr-FR") + ".<br>" +
+
+        "Bonus connu (spécialité + alliance + base du lieu) : " +
+        bonusConnu + " %.<br>" +
+
+        supplement +
+        "</div>";
 }
 
 
-/* =========================================================
-   CALCUL DÉFENSE
-========================================================= */
+/* =========================================
+   FERMETURE DE LA FENÊTRE
+========================================= */
 
-function calculerDefense() {
-
-    const quantites =
-        getQuantites();
-
-
-    let mortsRestants =
-        Number(
-            document.getElementById(
-                "unitesTues"
-            ).value
-        ) || 0;
-
-
-    let defenseVivante = 0;
-    let defenseMorte = 0;
-
-
-    /*
-       Les unités sont tuées dans l'ordre
-       du tableau.
-    */
-
-    for (
-        let i = 0;
-        i < unites.length;
-        i++
-    ) {
-
-        const quantite =
-            quantites[i];
-
-        const defense =
-            unites[i][2];
-
-
-        const tuees =
-            Math.min(
-                quantite,
-                mortsRestants
-            );
-
-
-        const vivantes =
-            quantite - tuees;
-
-
-        defenseVivante +=
-            vivantes * defense;
-
-
-        defenseMorte +=
-            tuees * defense;
-
-
-        mortsRestants -=
-            tuees;
+document.getElementById("fond").addEventListener(
+    "click",
+    function(e) {
+        if (e.target.id === "fond") {
+            fermer();
+        }
     }
-
-
-    /*
-       Les unités mortes comptent pour 1/10
-       de leur défense.
-    */
-
-    const defenseDesMorts =
-        defenseMorte * 0.10;
-
-
-    /*
-       Défense avant bonus.
-    */
-
-    const defenseBase =
-        defenseVivante +
-        defenseDesMorts;
-
-
-    const bonus =
-        Number(
-            document.getElementById(
-                "bonusDefense"
-            ).value
-        ) || 0;
-
-
-    const alliance =
-        Number(
-            document.getElementById(
-                "alliance"
-            ).value
-        );
-
-
-    if (defenseBase <= 0) {
-
-        document.getElementById(
-            "resultat"
-        ).innerHTML = "";
-
-        return;
-    }
-
-
-    /*
-       Recherche de la mandibule.
-    */
-
-    const niveau =
-        trouverMandibule(
-            defenseBase,
-            bonus,
-            alliance
-        );
-
-
-    /*
-       En défense, on affiche la défense
-       calculée avant mandibule sous la forme
-       base(+bonus).
-    */
-
-    document.getElementById(
-        "resultat"
-    ).innerHTML =
-        "FDF : " +
-        Math.round(defenseBase) +
-        "(+" +
-        Math.round(bonus) +
-        ")" +
-        "<br>" +
-        "Mandibule : niveau " +
-        niveau;
-}
-
-
-/* =========================================================
-   FIN
-========================================================= */
+);
 
 </script>
 
 </body>
-   </html>
+</html>
