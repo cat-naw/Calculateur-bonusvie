@@ -51,11 +51,19 @@ h2 {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 10px;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
 }
 
 .entete-tableau h2 {
     margin: 0;
+}
+
+.boutons-tableau {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
 }
 
 table {
@@ -75,7 +83,28 @@ th {
 }
 
 td {
+    background: #f3dfb9;
+}
+
+tbody tr:nth-child(even) td {
+    background: #ead2a8;
+}
+
+td:first-child {
+    text-align: left;
+    font-weight: 500;
+}
+
+td input {
     background: #fffaf0;
+    color: #3b2818;
+    border: 1px solid #9b7046;
+    border-radius: 4px;
+    padding: 7px;
+    font-size: 15px;
+    width: 100%;
+    max-width: 150px;
+    text-align: center;
 }
 
 input,
@@ -89,15 +118,25 @@ textarea {
     font-size: 15px;
 }
 
-input[type="number"] {
-    width: 100%;
-    min-width: 0;
-}
-
 input:focus,
 select:focus,
 textarea:focus {
     outline: 2px solid #b88a55;
+}
+
+.champ {
+    margin-bottom: 16px;
+}
+
+.champ > label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 6px;
+}
+
+.champ > input,
+.champ > select {
+    width: 100%;
 }
 
 button {
@@ -107,50 +146,37 @@ button {
     border-radius: 5px;
     padding: 10px 14px;
     cursor: pointer;
-    font-size: 15px;
+    font-size: 14px;
 }
 
 button:hover {
     background: #6e4527;
 }
 
-.bouton-import {
-    font-size: 20px;
-    padding: 5px 10px;
-    line-height: 1.2;
-}
-
-.droite h2 {
-    margin-bottom: 8px;
-}
-
-.champ {
-    margin-bottom: 16px;
-}
-
-.champ label {
-    display: block;
-    font-weight: bold;
-    margin-bottom: 6px;
-}
-
-.champ input,
-.champ select {
-    width: 100%;
-}
-
 .choix-lieu {
     display: flex;
-    flex-direction: column;
-    gap: 9px;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 16px;
+    row-gap: 9px;
 }
 
 .choix-lieu label {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
+    white-space: nowrap;
     font-weight: normal;
     margin: 0;
+}
+
+.choix-lieu input {
+    margin: 0;
+    accent-color: #8b5a32;
+}
+
+.bouton-calculer {
+    width: 100%;
 }
 
 .zone-resultat {
@@ -183,6 +209,10 @@ button:hover {
     max-height: 90vh;
     overflow-y: auto;
     padding: 20px;
+}
+
+.modal h2 {
+    margin-bottom: 12px;
 }
 
 .modal textarea {
@@ -218,8 +248,13 @@ button:hover {
         font-size: 13px;
     }
 
-    input {
+    td input {
         font-size: 14px;
+        padding: 6px 3px;
+    }
+
+    .entete-tableau {
+        align-items: flex-start;
     }
 }
 </style>
@@ -235,7 +270,11 @@ button:hover {
 
         <div class="entete-tableau">
             <h2>Armée en défense</h2>
-            <button class="bouton-import" onclick="ouvrirModal()" title="Importer une armée">📋</button>
+
+            <div class="boutons-tableau">
+                <button onclick="ouvrirModal()">Importer l'armée</button>
+                <button onclick="reinitialiser()">Réinitialiser</button>
+            </div>
         </div>
 
         <table>
@@ -270,9 +309,20 @@ button:hover {
         <div class="champ">
             <label>Lieu</label>
             <div class="choix-lieu">
-                <label><input type="radio" name="lieu" value="terrain" checked> Terrain</label>
-                <label><input type="radio" name="lieu" value="dome"> Dôme</label>
-                <label><input type="radio" name="lieu" value="loge"> Loge</label>
+                <label>
+                    <input type="radio" name="lieu" value="terrain" checked>
+                    Terrain
+                </label>
+
+                <label>
+                    <input type="radio" name="lieu" value="dome">
+                    Dôme
+                </label>
+
+                <label>
+                    <input type="radio" name="lieu" value="loge">
+                    Loge
+                </label>
             </div>
         </div>
 
@@ -281,7 +331,7 @@ button:hover {
             <input id="tues" type="number" min="0" step="1" placeholder="Nombre">
         </div>
 
-        <button onclick="calculer()" style="width:100%">Calculer</button>
+        <button class="bouton-calculer" onclick="calculer()">Calculer</button>
 
         <div class="zone-resultat" id="resultat"></div>
 
@@ -291,7 +341,7 @@ button:hover {
 
 <div class="fond-modal" id="fondModal">
     <div class="modal">
-        <h2>Importer une armée</h2>
+        <h2>Importer l'armée</h2>
 
         <textarea id="texteArmee" placeholder="Colle l'armée ici"></textarea>
 
@@ -427,6 +477,21 @@ function importerArmee() {
     document.getElementById("texteArmee").value = "";
 }
 
+function reinitialiser() {
+
+    unites.forEach((u, i) => {
+        document.getElementById("unite" + i).value = 0;
+    });
+
+    document.getElementById("fdf").value = "";
+    document.getElementById("tues").value = "";
+    document.getElementById("alliance").value = "guerriere";
+    document.querySelector('input[name="lieu"][value="terrain"]').checked = true;
+    document.getElementById("resultat").textContent = "";
+    document.getElementById("texteArmee").value = "";
+    fermerModal();
+}
+
 function lireArmee() {
 
     return unites.map((u, i) => ({
@@ -464,15 +529,6 @@ function lireFDF() {
     return fdf + bonus;
 }
 
-/*
-    Simulation d'une salve.
-
-    Les dégâts parcourent les unités dans l'ordre du tableau.
-    Une unité est tuée si :
-    - tous ses points de vie sont retirés ;
-    - ou si plus de la moitié de ses points de vie sont retirés.
-*/
-
 function simulerDegats(armee, degats, bonusVie) {
 
     const multiplicateur = 1 + bonusVie / 100;
@@ -505,21 +561,11 @@ function simulerDegats(armee, degats, bonusVie) {
             totalTues++;
         }
 
-        /*
-            Les dégâts restants ne passent pas à l'unité suivante
-            si une unité partiellement touchée survit.
-        */
-
         break;
     }
 
     return totalTues;
 }
-
-/*
-    Recherche de la fourchette de bonus compatible
-    avec le nombre de morts observé.
-*/
 
 function trouverFourchette(armee, degats, mortsObserves) {
 
@@ -535,14 +581,17 @@ function trouverFourchette(armee, degats, mortsObserves) {
     const mortsMax = morts(maxIndex);
 
     if (mortsObserves > mortsZero) {
-        return {erreur:"Le nombre d'unités tuées est supérieur au résultat sans bonus."};
+        return {
+            erreur: "Le nombre d'unités tuées est supérieur au résultat sans bonus."
+        };
     }
 
     if (mortsObserves < mortsMax) {
-        return {erreur:"Le bonus nécessaire dépasse 1000 % ou les données sont incompatibles."};
+        return {
+            erreur: "Le bonus nécessaire dépasse 1000 % ou les données sont incompatibles."
+        };
     }
 
-    // Première valeur donnant au maximum le nombre de morts observé.
     let gauche = 0;
     let droite = maxIndex;
 
@@ -559,10 +608,11 @@ function trouverFourchette(armee, degats, mortsObserves) {
     const premier = gauche;
 
     if (morts(premier) !== mortsObserves) {
-        return {erreur:"Aucun bonus ne correspond exactement à ce nombre de morts."};
+        return {
+            erreur: "Aucun bonus ne correspond exactement à ce nombre de morts."
+        };
     }
 
-    // Dernière valeur donnant au moins le nombre de morts observé.
     gauche = premier;
     droite = maxIndex;
 
@@ -649,7 +699,6 @@ function calculer() {
             "Bonus de vie en " + nomLieu[lieu] + " : <strong>entre " +
             formaterPourcentage(fourchette.minimum) + " % et " +
             formaterPourcentage(fourchette.maximum) + " %</strong>.";
-
     }
 }
 
