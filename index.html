@@ -47,25 +47,6 @@ h2 {
     padding: 15px;
 }
 
-.entete-tableau {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 12px;
-}
-
-.entete-tableau h2 {
-    margin: 0;
-}
-
-.boutons-tableau {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-}
-
 table {
     width: 100%;
     border-collapse: collapse;
@@ -177,6 +158,16 @@ button:hover {
 
 .bouton-calculer {
     width: 100%;
+    margin-bottom: 10px;
+}
+
+.boutons-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.boutons-actions button {
+    flex: 1;
 }
 
 .zone-resultat {
@@ -252,10 +243,6 @@ button:hover {
         font-size: 14px;
         padding: 6px 3px;
     }
-
-    .entete-tableau {
-        align-items: flex-start;
-    }
 }
 </style>
 </head>
@@ -268,14 +255,7 @@ button:hover {
 
     <div class="tableau-zone">
 
-        <div class="entete-tableau">
-            <h2>Armée en défense</h2>
-
-            <div class="boutons-tableau">
-                <button onclick="ouvrirModal()">Importer l'armée</button>
-                <button onclick="reinitialiser()">Réinitialiser</button>
-            </div>
-        </div>
+        <h2>Armée en défense</h2>
 
         <table>
             <thead>
@@ -313,12 +293,10 @@ button:hover {
                     <input type="radio" name="lieu" value="terrain" checked>
                     Terrain
                 </label>
-
                 <label>
                     <input type="radio" name="lieu" value="dome">
                     Dôme
                 </label>
-
                 <label>
                     <input type="radio" name="lieu" value="loge">
                     Loge
@@ -332,6 +310,11 @@ button:hover {
         </div>
 
         <button class="bouton-calculer" onclick="calculer()">Calculer</button>
+
+        <div class="boutons-actions">
+            <button onclick="ouvrirModal()">Importer l'armée</button>
+            <button onclick="reinitialiser()">Réinitialiser</button>
+        </div>
 
         <div class="zone-resultat" id="resultat"></div>
 
@@ -434,7 +417,6 @@ function importerArmee() {
     }
 
     const texte = normaliser(texteOriginal);
-
     const nombres = Array(unites.length).fill(0);
     let trouve = 0;
 
@@ -455,7 +437,10 @@ function importerArmee() {
         let correspondance;
 
         while ((correspondance = regex.exec(texte)) !== null) {
-            const nombre = parseInt(correspondance[1].replace(/\s/g, ""), 10);
+            const nombre = parseInt(
+                correspondance[1].replace(/\s/g, ""),
+                10
+            );
 
             if (Number.isFinite(nombre)) {
                 nombres[i] += nombre;
@@ -486,9 +471,14 @@ function reinitialiser() {
     document.getElementById("fdf").value = "";
     document.getElementById("tues").value = "";
     document.getElementById("alliance").value = "guerriere";
-    document.querySelector('input[name="lieu"][value="terrain"]').checked = true;
+
+    document.querySelector(
+        'input[name="lieu"][value="terrain"]'
+    ).checked = true;
+
     document.getElementById("resultat").textContent = "";
     document.getElementById("texteArmee").value = "";
+
     fermerModal();
 }
 
@@ -499,7 +489,9 @@ function lireArmee() {
         vie: u.vie,
         nombre: Math.max(
             0,
-            Math.floor(Number(document.getElementById("unite" + i).value) || 0)
+            Math.floor(Number(
+                document.getElementById("unite" + i).value
+            ) || 0)
         )
     }));
 }
@@ -529,9 +521,13 @@ function lireFDF() {
     return fdf + bonus;
 }
 
+/*
+    Les points de vie après bonus sont arrondis
+    à l'entier inférieur.
+*/
+
 function simulerDegats(armee, degats, bonusVie) {
 
-    const multiplicateur = 1 + bonusVie / 100;
     let totalTues = 0;
     let restant = degats;
 
@@ -541,7 +537,10 @@ function simulerDegats(armee, degats, bonusVie) {
             continue;
         }
 
-        const vieUnite = unite.vie * multiplicateur;
+        const vieUnite = Math.max(
+            1,
+            Math.floor(unite.vie * (1 + bonusVie / 100))
+        );
 
         const mortsComplets = Math.min(
             unite.nombre,
@@ -567,7 +566,12 @@ function simulerDegats(armee, degats, bonusVie) {
     return totalTues;
 }
 
-function trouverFourchette(armee, degats, mortsObserves) {
+/*
+    Recherche le bonus donnant le nombre de morts
+    le plus proche du nombre observé.
+*/
+
+function trouverBonus(armee, degats, mortsObserves) {
 
     const precision = 100;
     const bonusMax = 1000;
@@ -577,25 +581,12 @@ function trouverFourchette(armee, degats, mortsObserves) {
         return simulerDegats(armee, degats, index / precision);
     }
 
-    const mortsZero = morts(0);
-    const mortsMax = morts(maxIndex);
-
-    if (mortsObserves > mortsZero) {
-        return {
-            erreur: "Le nombre d'unités tuées est supérieur au résultat sans bonus."
-        };
-    }
-
-    if (mortsObserves < mortsMax) {
-        return {
-            erreur: "Le bonus nécessaire dépasse 1000 % ou les données sont incompatibles."
-        };
-    }
-
     let gauche = 0;
     let droite = maxIndex;
 
+    // Première valeur donnant au maximum le nombre de morts observé.
     while (gauche < droite) {
+
         const milieu = Math.floor((gauche + droite) / 2);
 
         if (morts(milieu) <= mortsObserves) {
@@ -606,17 +597,33 @@ function trouverFourchette(armee, degats, mortsObserves) {
     }
 
     const premier = gauche;
+    const mortsPremier = morts(premier);
 
-    if (morts(premier) !== mortsObserves) {
-        return {
-            erreur: "Aucun bonus ne correspond exactement à ce nombre de morts."
-        };
+    // Si le nombre de morts ne correspond pas, on compare
+    // les deux valeurs les plus proches.
+    if (mortsPremier !== mortsObserves) {
+
+        if (premier === 0) {
+            return 0;
+        }
+
+        const precedent = premier - 1;
+        const ecartPrecedent = Math.abs(morts(precedent) - mortsObserves);
+        const ecartPremier = Math.abs(mortsPremier - mortsObserves);
+
+        return (
+            ecartPrecedent < ecartPremier
+                ? precedent
+                : premier
+        ) / precision;
     }
 
+    // Recherche la dernière valeur donnant exactement le même résultat.
     gauche = premier;
     droite = maxIndex;
 
     while (gauche < droite) {
+
         const milieu = Math.ceil((gauche + droite) / 2);
 
         if (morts(milieu) >= mortsObserves) {
@@ -626,15 +633,12 @@ function trouverFourchette(armee, degats, mortsObserves) {
         }
     }
 
-    const dernier = gauche;
-
-    return {
-        minimum: premier / precision,
-        maximum: dernier / precision
-    };
+    // Milieu de la plage de bonus compatible.
+    return (premier + gauche) / 2 / precision;
 }
 
 function formaterPourcentage(nombre) {
+
     return nombre.toLocaleString("fr-FR", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
@@ -647,7 +651,9 @@ function calculer() {
 
     const armee = lireArmee();
     const degats = lireFDF();
-    const mortsObserves = Number(document.getElementById("tues").value);
+    const mortsObserves = Number(
+        document.getElementById("tues").value
+    );
 
     if (!armee.some(u => u.nombre > 0)) {
         resultat.textContent = "Armée invalide.";
@@ -668,18 +674,15 @@ function calculer() {
         return;
     }
 
-    const lieu = document.querySelector('input[name="lieu"]:checked').value;
+    const lieu = document.querySelector(
+        'input[name="lieu"]:checked'
+    ).value;
 
-    const fourchette = trouverFourchette(
+    const bonus = trouverBonus(
         armee,
         degats,
         mortsObserves
     );
-
-    if (fourchette.erreur) {
-        resultat.textContent = fourchette.erreur;
-        return;
-    }
 
     const nomLieu = {
         terrain: "terrain",
@@ -687,19 +690,9 @@ function calculer() {
         loge: "loge"
     };
 
-    if (fourchette.minimum === fourchette.maximum) {
-
-        resultat.innerHTML =
-            "Bonus de vie en " + nomLieu[lieu] + " : <strong>" +
-            formaterPourcentage(fourchette.minimum) + " %</strong>.";
-
-    } else {
-
-        resultat.innerHTML =
-            "Bonus de vie en " + nomLieu[lieu] + " : <strong>entre " +
-            formaterPourcentage(fourchette.minimum) + " % et " +
-            formaterPourcentage(fourchette.maximum) + " %</strong>.";
-    }
+    resultat.innerHTML =
+        "Bonus de vie en " + nomLieu[lieu] + " : <strong>" +
+        formaterPourcentage(bonus) + " %</strong>.";
 }
 
 </script>
