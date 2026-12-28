@@ -89,7 +89,6 @@ td input {
 }
 
 input,
-select,
 textarea {
     background: #fffaf0;
     color: #3b2818;
@@ -100,7 +99,6 @@ textarea {
 }
 
 input:focus,
-select:focus,
 textarea:focus {
     outline: 2px solid #b88a55;
 }
@@ -115,8 +113,7 @@ textarea:focus {
     margin-bottom: 6px;
 }
 
-.champ > input,
-.champ > select {
+.champ > input {
     width: 100%;
 }
 
@@ -277,16 +274,6 @@ button:hover {
         </div>
 
         <div class="champ">
-            <label for="alliance">Alliance</label>
-            <select id="alliance">
-                <option value="guerriere">Guerrière</option>
-                <option value="neutre">Neutre</option>
-                <option value="pacifique">Pacifique</option>
-                <option value="autre">Autre</option>
-            </select>
-        </div>
-
-        <div class="champ">
             <label>Lieu</label>
             <div class="choix-lieu">
                 <label>
@@ -338,21 +325,21 @@ button:hover {
 <script>
 
 const unites = [
-    {nom:"Esclave", vie:4, attaque:4, defense:3},
-    {nom:"Maître esclave", vie:6, attaque:6, defense:4},
-    {nom:"Jeune soldate", vie:16, attaque:8, defense:7},
-    {nom:"Soldate", vie:20, attaque:11, defense:10},
-    {nom:"Soldate d'élite", vie:26, attaque:17, defense:14},
-    {nom:"Gardienne", vie:25, attaque:1, defense:27},
-    {nom:"Gardienne d'élite", vie:32, attaque:1, defense:35},
-    {nom:"Tirailleuse", vie:12, attaque:32, defense:10},
-    {nom:"Tirailleuse d'élite", vie:15, attaque:40, defense:12},
-    {nom:"Jeune légionnaire", vie:40, attaque:45, defense:35},
-    {nom:"Légionnaire", vie:55, attaque:60, defense:45},
-    {nom:"Légionnaire d'élite", vie:60, attaque:65, defense:50},
-    {nom:"Jeune tank", vie:40, attaque:80, defense:1},
-    {nom:"Tank", vie:70, attaque:140, defense:1},
-    {nom:"Tank d'élite", vie:80, attaque:160, defense:1}
+    {nom:"Esclave", vie:4},
+    {nom:"Maître esclave", vie:6},
+    {nom:"Jeune soldate", vie:16},
+    {nom:"Soldate", vie:20},
+    {nom:"Soldate d'élite", vie:26},
+    {nom:"Gardienne", vie:25},
+    {nom:"Gardienne d'élite", vie:32},
+    {nom:"Tirailleuse", vie:12},
+    {nom:"Tirailleuse d'élite", vie:15},
+    {nom:"Jeune légionnaire", vie:40},
+    {nom:"Légionnaire", vie:55},
+    {nom:"Légionnaire d'élite", vie:60},
+    {nom:"Jeune tank", vie:40},
+    {nom:"Tank", vie:70},
+    {nom:"Tank d'élite", vie:80}
 ];
 
 const variantes = [
@@ -470,7 +457,6 @@ function reinitialiser() {
 
     document.getElementById("fdf").value = "";
     document.getElementById("tues").value = "";
-    document.getElementById("alliance").value = "guerriere";
 
     document.querySelector(
         'input[name="lieu"][value="terrain"]'
@@ -567,8 +553,9 @@ function simulerDegats(armee, degats, bonusVie) {
 }
 
 /*
-    Recherche le bonus donnant le nombre de morts
-    le plus proche du nombre observé.
+    Recherche la plage de bonus compatible.
+    Si aucune valeur ne correspond exactement,
+    recherche le résultat le plus proche.
 */
 
 function trouverBonus(armee, degats, mortsObserves) {
@@ -584,7 +571,6 @@ function trouverBonus(armee, degats, mortsObserves) {
     let gauche = 0;
     let droite = maxIndex;
 
-    // Première valeur donnant au maximum le nombre de morts observé.
     while (gauche < droite) {
 
         const milieu = Math.floor((gauche + droite) / 2);
@@ -597,19 +583,22 @@ function trouverBonus(armee, degats, mortsObserves) {
     }
 
     const premier = gauche;
-    const mortsPremier = morts(premier);
 
-    // Si le nombre de morts ne correspond pas, on compare
-    // les deux valeurs les plus proches.
-    if (mortsPremier !== mortsObserves) {
+    if (morts(premier) !== mortsObserves) {
 
         if (premier === 0) {
             return 0;
         }
 
         const precedent = premier - 1;
-        const ecartPrecedent = Math.abs(morts(precedent) - mortsObserves);
-        const ecartPremier = Math.abs(mortsPremier - mortsObserves);
+
+        const ecartPrecedent = Math.abs(
+            morts(precedent) - mortsObserves
+        );
+
+        const ecartPremier = Math.abs(
+            morts(premier) - mortsObserves
+        );
 
         return (
             ecartPrecedent < ecartPremier
@@ -618,7 +607,6 @@ function trouverBonus(armee, degats, mortsObserves) {
         ) / precision;
     }
 
-    // Recherche la dernière valeur donnant exactement le même résultat.
     gauche = premier;
     droite = maxIndex;
 
@@ -633,14 +621,28 @@ function trouverBonus(armee, degats, mortsObserves) {
         }
     }
 
-    // Milieu de la plage de bonus compatible.
-    return (premier + gauche) / 2 / precision;
+    // On prend le supérieur de la fourchette.
+    return gauche / precision;
+}
+
+/*
+    Arrondi au multiple supérieur correspondant au lieu :
+    Terrain : 5 %
+    Dôme : 2,5 %
+    Loge : 5 %
+*/
+
+function arrondirBonus(bonus, lieu) {
+
+    const pas = lieu === "dome" ? 2.5 : 5;
+
+    return Math.ceil((bonus - 1e-10) / pas) * pas;
 }
 
 function formaterPourcentage(nombre) {
 
     return nombre.toLocaleString("fr-FR", {
-        minimumFractionDigits: 2,
+        minimumFractionDigits: 0,
         maximumFractionDigits: 2
     });
 }
@@ -678,11 +680,13 @@ function calculer() {
         'input[name="lieu"]:checked'
     ).value;
 
-    const bonus = trouverBonus(
+    const bonusBrut = trouverBonus(
         armee,
         degats,
         mortsObserves
     );
+
+    const bonusFinal = arrondirBonus(bonusBrut, lieu);
 
     const nomLieu = {
         terrain: "terrain",
@@ -692,7 +696,7 @@ function calculer() {
 
     resultat.innerHTML =
         "Bonus de vie en " + nomLieu[lieu] + " : <strong>" +
-        formaterPourcentage(bonus) + " %</strong>.";
+        formaterPourcentage(bonusFinal) + " %</strong>.";
 }
 
 </script>
